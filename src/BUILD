@@ -1,7 +1,10 @@
 load(
     "@rules_cc//cc:defs.bzl",
     "cc_binary",
+    "cc_library"
+    
 )
+load("//bazel:cc_proto_library.bzl", "cc_proto_library")
 
 cc_binary(
     name = "main",
