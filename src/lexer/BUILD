@@ -5,4 +5,8 @@ cc_library(
     srcs = ["lexer.cpp"],
     hdrs = ["lexer.h"],
     visibility = ["//visibility:public"],
+    deps = [
+        "@abseil-cpp//absl/status:statusor",
+        "@abseil-cpp//absl/status:status",
+    ],
 )

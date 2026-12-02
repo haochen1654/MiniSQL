@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include "absl/status/statusor.h"
 #include <cstddef>
 #include <string>
 
@@ -27,7 +28,7 @@ class Lexer {
 public:
   explicit Lexer(std::string input);
 
-  Token NextToken();
+  absl::StatusOr<Token> NextToken();
 
 private:
   std::string input_;

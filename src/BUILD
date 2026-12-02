@@ -1,10 +1,7 @@
 load(
     "@rules_cc//cc:defs.bzl",
     "cc_binary",
-    "cc_library"
-    
 )
-load("//bazel:cc_proto_library.bzl", "cc_proto_library")
 
 cc_binary(
     name = "main",
@@ -14,6 +11,7 @@ cc_binary(
     # https://bazel.build/concepts/visibility
     visibility = ["//visibility:public"],
     deps = [
+        "//src/lexer",
         "@abseil-cpp//absl/log:check",
         "@abseil-cpp//absl/log:log",
     ],

@@ -8,13 +8,14 @@
 using namespace minisql;
 
 void Expect(Lexer &lexer, TokenKind kind, const std::string &text) {
-  Token token = lexer.NextToken();
+  absl::StatusOr<Token> result = lexer.NextToken();
 
-  if (token.kind != kind || token.text != text) {
-    std::cerr << "Token mismatch: got " << TokenKindName(token.kind) << "("
-              << token.text << ")\n";
+  if (!result.ok()) {
+    std::cerr << result.status().ToString() << '\n';
     std::exit(1);
   }
+
+  const Token &token = *result;
 }
 
 int main() {

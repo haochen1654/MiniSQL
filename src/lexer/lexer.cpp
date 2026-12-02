@@ -1,15 +1,15 @@
 
 #include "src/lexer/lexer.h"
 
+#include "absl/status/status.h"
 #include <cctype>
-#include <stdexcept>
 #include <utility>
 
 namespace minisql {
 
 Lexer::Lexer(std::string input) : input_(std::move(input)) {}
 
-Token Lexer::NextToken() {
+absl::StatusOr<Token> Lexer::NextToken() {
   // 1. Skip whitespace.
   while (pos_ < input_.size() &&
          std::isspace(static_cast<unsigned char>(input_[pos_]))) {
@@ -18,7 +18,7 @@ Token Lexer::NextToken() {
 
   // 2. End of input.
   if (pos_ == input_.size()) {
-    return {TokenKind::kEnd, ""};
+    return Token{TokenKind::kEnd, ""};
   }
 
   const std::size_t start = pos_;
@@ -45,15 +45,15 @@ Token Lexer::NextToken() {
     }
 
     if (upper == "SELECT")
-      return {TokenKind::kSelect, text};
+      return Token{TokenKind::kSelect, text};
 
     if (upper == "FROM")
-      return {TokenKind::kFrom, text};
+      return Token{TokenKind::kFrom, text};
 
     if (upper == "WHERE")
-      return {TokenKind::kWhere, text};
+      return Token{TokenKind::kWhere, text};
 
-    return {TokenKind::kIdentifier, text};
+    return Token{TokenKind::kIdentifier, text};
   }
 
   // 4. Integer literals.
@@ -63,7 +63,7 @@ Token Lexer::NextToken() {
     } while (pos_ < input_.size() &&
              std::isdigit(static_cast<unsigned char>(input_[pos_])));
 
-    return {TokenKind::kNumber, input_.substr(start, pos_ - start)};
+    return Token{TokenKind::kNumber, input_.substr(start, pos_ - start)};
   }
 
   // 5. Single-character tokens.
@@ -71,14 +71,14 @@ Token Lexer::NextToken() {
 
   switch (c) {
   case '*':
-    return {TokenKind::kStar, "*"};
+    return Token{TokenKind::kStar, "*"};
   case '=':
-    return {TokenKind::kEqual, "="};
+    return Token{TokenKind::kEqual, "="};
   case ';':
-    return {TokenKind::kSemicolon, ";"};
+    return Token{TokenKind::kSemicolon, ";"};
   default:
-    throw std::runtime_error("Unexpected character at position " +
-                             std::to_string(start));
+    return absl::InvalidArgumentError("Unexpected character at position " +
+                                      std::to_string(start));
   }
 }
 
